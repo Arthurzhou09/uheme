@@ -5,13 +5,9 @@ from picamera2 import Picamera2, Preview
 import time
 
 picam2 = Picamera2()
-print("HEERERERE")
 camera_config = picam2.create_preview_configuration()
-print("config created")
 picam2.configure(camera_config)
-print("COINGIF IS SET")
 picam2.start_preview(True)
-print("DRM IS MADDE")
 picam2.start("started")
 
 try:
