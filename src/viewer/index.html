@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Pi Camera Viewer</title>
+  <script src="./reader.js"></script>
+</head>
+<body>
+  <video id="video" controls muted autoplay playsinline style="width:90%; max-width: 100%; height: auto; background: black;"></video>
+  <br>
+  <button id="record">Start recording</button>
+  <ul id="recordings"></ul>
+
+  <script>
+    const button = document.getElementById("record");
+    let recording = false;
+
+    // Live video straight from MediaMTX
+    new MediaMTXWebRTCReader({
+      url: `http://100.88.126.16:8889/cam/whep`,
+      onTrack: (evt) => { document.getElementById("video").srcObject = evt.streams[0]; },
+    });
+
+    // Flask to turn MediaMTX recording on/off via Control API 
+    //https://mediamtx.org/docs/features/control-api
+    button.onclick = async () => {
+      recording = !recording;
+      await fetch("/api/record", { //send request to flask
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ on: recording }),
+      });
+      button.textContent = recording ? "Stop recording" : "Start recording";
+      if (!recording) setTimeout(showRecordings, 1000);
+    };
+
+    // List recorded files on the Pi
+    async function showRecordings() {
+      const files = await (await fetch("/api/recordings")).json();
+      document.getElementById("recordings").innerHTML = files
+        .map((f) => `<li><a href="${f.url}">${f.start}</a> (${Math.round(f.duration)} s)</li>`)
+        .join("");
+    }
+    showRecordings();
+  </script>
+</body>
+</html>
