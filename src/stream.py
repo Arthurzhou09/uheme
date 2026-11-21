@@ -23,7 +23,7 @@ config = pc2.create_video_configuration(
 
 pc2.configure(config)
 
-pc2.start
+pc2.start()
 pc2.set_controls({"AfMode": controls.AfModeEnum.Continuous})
 
 # one key frame/second
