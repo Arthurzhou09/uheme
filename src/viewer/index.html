@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <title>Pi Camera Viewer</title>
-  <script src="./reader.js"></script>
+  <script src="./reader.js"></script> 
 </head>
 <body>
-  <video id="video" controls muted autoplay playsinline style="width:90%; max-width: 100%; height: auto; background: black;"></video>
+  <video id="video" controls muted autoplay playsinline style="width:100%; max-width: 90%; height: auto; background: black;"></video>
   <br>
   <button id="record">Start recording</button>
+  <p>/home/uheme/scratch/recordings (<span id="n_files"></span> total files):</p>
   <ul id="recordings"></ul>
 
   <script>
@@ -25,10 +26,11 @@
     //https://mediamtx.org/docs/features/control-api
     button.onclick = async () => {
       recording = !recording;
-      await fetch("/api/record", { //send request to flask
+      await fetch("/api/record", { //send request to flask at route /api/record
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ on: recording }),
+        //"Any headers you want to add to your request, contained within a Headers object or an object literal whose keys are the names of headers and whose values are the header values."
+        body: JSON.stringify({ on: recording }), 
       });
       button.textContent = recording ? "Stop recording" : "Start recording";
       if (!recording) setTimeout(showRecordings, 1000);
@@ -36,11 +38,16 @@
 
     // List recorded files on the Pi
     async function showRecordings() {
-      const files = await (await fetch("/api/recordings")).json();
+      const response = await(await fetch("/api/recordings")).json();
+      const files = response.files;
+      const nfiles = response.nfiles;
+      // mediamtx provides a list of timespans in json format. Display it as a hyperlinked list.
       document.getElementById("recordings").innerHTML = files
         .map((f) => `<li><a href="${f.url}">${f.start}</a> (${Math.round(f.duration)} s)</li>`)
         .join("");
+      document.getElementById("n_files").textContent = nfiles;
     }
+    
     showRecordings();
   </script>
 </body>
