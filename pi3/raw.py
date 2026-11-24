@@ -1,15 +1,14 @@
 """
 Capture raw frames with no/minimal encoding. This can act as a reference for the testing against other data capture methods. I suspect saving raw frames without any encoding will not be sustainable in the long run.
 """
-EXPERIMENT_NAME = "raw_capture"
-SCRATCH = "/home/uheme/bme470/scratch"
-
 import time
 import os
-from constants import SCRATCH
 from picamera2 import Picamera2, Preview
 from picamera2.encoders import Encoder
 from argparse import ArgumentParser
+
+EXPERIMENT_NAME = "raw_capture"
+SCRATCH = "/home/uheme/bme470/scratch"
 
 p = ArgumentParser()
 p.add_argument("--duration", type=int, default=20, help="Duration of the capture in seconds")
