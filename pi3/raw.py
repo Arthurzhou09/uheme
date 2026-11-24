@@ -29,7 +29,7 @@ config = picam2.create_video_configuration(
     raw={"size": (2304, 1296), "format": "SBGGR16"}, # 
     sensor={"output_size": (2304, 1296), "bit_depth": 10},
     encode="raw",
-    controls={"FrameDurationLimits": (frames, frames), 'NoiseReductionMode': "Fast"},
+    controls={"FrameDurationLimits": (frames, frames)},
     buffer_count=args.buffer,
 )
 picam2.configure(config)
