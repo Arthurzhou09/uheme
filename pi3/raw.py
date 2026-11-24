@@ -37,7 +37,10 @@ picam2.configure(config)
 encoder = Encoder()
 picam2.start_preview(Preview.QTGL,width=600, height=500)
 
-picam2.start_recording(encoder, f"{SCRATCH}/{EXPERIMENT_NAME}/{filename}")
+output = f"{SCRATCH}/{EXPERIMENT_NAME}"
+os.makedirs(output)
+picam2.start_recording(encoder, f"{output}/{filename}")
+
 time.sleep(args.duration)
 picam2.stop_recording() 
 
