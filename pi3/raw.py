@@ -1,19 +1,47 @@
+"""
+Capture raw frames with no/minimal encoding. This can act as a reference for the testing against other data capture methods. I suspect saving raw frames without any encoding will not be sustainable in the long run.
+"""
+EXPERIMENT_NAME = "raw_capture"
 import time
-from picamera2 import Picamera2
+import os
+from constants import SCRATCH
+from picamera2 import Picamera2, Preview
 from picamera2.encoders import Encoder
+from argparse import ArgumentParser
 
+p = ArgumentParser()
+p.add_argument("--duration", type=int, default=20, help="Duration of the capture in seconds")
+p.add_argument("--frames", type=int, default=60, help="Frames per second to capture")
+p.add_argument("--buffer", type=int, default=6, help="Sets of buffers (one for each stream) are allocated for camera use. Tradeoff between memory and smoothness/dropped frames.")
+args = p.parse_args()
+
+frames = round(1/args.frames*10**6)
+args_str = "_".join(
+    f"{key}_{value}" for key, value in vars(args).items()
+)
+filename = f"{args_str}.raw"
+
+# Start
 picam2 = Picamera2()
-main = {'size': (640, 360), 'format': 'YUV420'}
-raw = {'format': 'SBGGR16'}
-sensor = {'output_size': (2304, 1296), 'bit_depth': 10}
-controls = {'FrameRate': 60}
-config = picam2.create_video_configuration(main, raw=raw, sensor=sensor, encode='raw',
-                                           controls=controls, buffer_count=32)
+config = picam2.create_video_configuration(
+    main={"size": (640, 360), "format": "YUV420"},
+    raw={"size": (2304, 1296), "format": "SBGGR16"}, # 
+    sensor={"output_size": (2304, 1296), "bit_depth": 10},
+    encode="raw",
+    controls={"FrameDurationLimits": (frames, frames), 'NoiseReductionMode': "Fast"},
+    buffer_count=args.buffer,
+)
 picam2.configure(config)
 
 encoder = Encoder()
-picam2.start_recording(encoder, "output.raw")
+picam2.start_preview(Preview.QTGL,width=600, height=500)
 
-time.sleep(20)
+picam2.start_recording(encoder, f"{SCRATCH}/{EXPERIMENT_NAME}/{filename}")
+time.sleep(args.duration)
+picam2.stop_recording() 
 
-picam2.stop_recording()
+print(f"{os.path.basename(__file__)} completed:")
+print(f"{key}: {value} | " for key, value in vars(args).items())
+print(f"Raw Frames: {encoder.frames_encoded} \n"
+      f"Expected Frames: {args.duration * args.frames} \n"
+      f"Frames Dropped: {encoder.frames_dropped} \n")
