@@ -38,7 +38,7 @@ encoder = Encoder()
 picam2.start_preview(Preview.QTGL,width=600, height=500)
 
 output = f"{SCRATCH}/{EXPERIMENT_NAME}"
-os.makedirs(output)
+os.makedirs(output, exist_ok=True)
 picam2.start_recording(encoder, f"{output}/{filename}")
 
 time.sleep(args.duration)
