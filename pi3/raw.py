@@ -1,5 +1,8 @@
 """
-Capture raw frames with no/minimal encoding. This can act as a reference for the testing against other data capture methods. I suspect saving raw frames without any encoding will not be sustainable in the long run.
+Capture raw frames with no/minimal encoding. This can act as a reference for the testing against other data capture methods. I suspect saving raw frames without any encoding will not be sustainable in the long run:
+    [2026/11/23] - 10 seconds, frames = 60, buffer = 6, outputsize/sensorsize = 2304, 1296.
+        - suspect the disk write is too high for the microSD. 
+        - 2304, 1296
 """
 import time
 import os
@@ -26,13 +29,14 @@ filename = f"{args_str}.raw"
 picam2 = Picamera2()
 config = picam2.create_video_configuration(
     main={"size": (640, 360), "format": "YUV420"},
-    raw={"size": (2304, 1296), "format": "SBGGR16"}, # 
-    sensor={"output_size": (2304, 1296), "bit_depth": 10},
+    raw={"format": "SBGGR16"}, 
+   #sensor={"output_size": (2304, 1296), "bit_depth": 10},
     encode="raw",
     controls={"FrameDurationLimits": (frames, frames)},
     buffer_count=args.buffer,
 )
 picam2.configure(config)
+print(picam2.camera_configuration())
 
 encoder = Encoder()
 picam2.start_preview(Preview.QTGL,width=600, height=500)
@@ -49,7 +53,8 @@ file_size = os.path.getsize(f"{output}/{filename}")
 raw_frames = file_size // raw_framesize
 
 print(f"{os.path.basename(__file__)} completed:")
-print(f"{key}: {value} | " for key, value in vars(args).items())
+print([(key, value)for key, value in vars(args).items()])
+print(f"Camera Configuration: {picam2.camera_configuration()}")
 print(f"Raw Frames: {encoder.frames_encoded} \n"
       f"Expected Frames: {args.duration * args.frames} \n"
       f"Frames Dropped: {(args.duration * args.frames - encoder.frames_encoded)} \n"
