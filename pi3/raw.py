@@ -2,6 +2,8 @@
 Capture raw frames with no/minimal encoding. This can act as a reference for the testing against other data capture methods. I suspect saving raw frames without any encoding will not be sustainable in the long run.
 """
 EXPERIMENT_NAME = "raw_capture"
+SCRATCH = "/home/uheme/bme470/scratch"
+
 import time
 import os
 from constants import SCRATCH
