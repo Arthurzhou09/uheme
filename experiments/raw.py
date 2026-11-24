@@ -1,8 +1,9 @@
 """
 Capture raw frames with no/minimal encoding. This can act as a reference for the testing against other data capture methods. I suspect saving raw frames without any encoding will not be sustainable in the long run:
     [2026/11/23] - 10 seconds, frames = 60, buffer = 6, outputsize/sensorsize = 2304, 1296.
-        - suspect the disk write is too high for the microSD. 
-        - 2304, 1296
+        - suspect the write is too high for the microSD. 
+        - 2304 x 1296 * 2bytes = 5.98MB per frame, 60fps = 358.8MB/s, 10 seconds = 3.588GB.
+        - Actual file is only 900 MB, so card is not able to keep up with write speed (see readspeed.sh for microSD speed test).
 """
 import time
 import os
@@ -30,6 +31,7 @@ picam2 = Picamera2()
 config = picam2.create_video_configuration(
     main={"size": (640, 360), "format": "YUV420"},
     raw={"format": "SBGGR16"}, 
+    #raw={"size": (2304, 1296), "format": "SBGGR16"}, for full stream control
    #sensor={"output_size": (2304, 1296), "bit_depth": 10},
     encode="raw",
     controls={"FrameDurationLimits": (frames, frames)},
