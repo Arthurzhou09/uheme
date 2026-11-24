@@ -44,8 +44,13 @@ picam2.start_recording(encoder, f"{output}/{filename}")
 time.sleep(args.duration)
 picam2.stop_recording() 
 
+raw_framesize = picam2.camera_configuration()["raw"]["framesize"]
+file_size = os.path.getsize(f"{output}/{filename}")
+raw_frames = file_size // raw_framesize
+
 print(f"{os.path.basename(__file__)} completed:")
 print(f"{key}: {value} | " for key, value in vars(args).items())
 print(f"Raw Frames: {encoder.frames_encoded} \n"
       f"Expected Frames: {args.duration * args.frames} \n"
-      f"Frames Dropped: {encoder.frames_dropped} \n")
+      f"Frames Dropped: {(args.duration * args.frames - encoder.frames_encoded)} \n"
+      f"Frames calculated from file: {raw_frames}")
