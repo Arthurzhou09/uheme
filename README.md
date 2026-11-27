@@ -11,3 +11,12 @@ python src/stream.py
 ```
 
 3. Load `rtsp://127.0.0.1:8554/cam` for livestream
+
+
+
+# Useful commands
+
+List sensors and their modes
+```bash
+rpicam-hello --list-cameras
+```
