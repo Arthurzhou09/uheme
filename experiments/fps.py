@@ -12,7 +12,7 @@ from picamera2.encoders import Encoder
 from picamera2.outputs import FileOutput
 
 p = ArgumentParser()
-p.add_argument("--frames", type=float, default=60)
+p.add_argument("--frames", type=float, default=120)
 p.add_argument("--exposure", type=int, default=10000) # us
 p.add_argument("--duration", type=int, default=10) # be careful, /dev/shm is smaller size
 p.add_argument("--n", type=int, default=5)
@@ -32,7 +32,7 @@ config = pi.create_video_configuration(
     controls={"FrameDurationLimits": (frame_us, frame_us),
               "AeEnable": False, "ExposureTime": args.exposure,
               "AnalogueGain": 1.0, "AwbEnable": False},
-    buffer_count=args.buffer(), 
+    buffer_count=args.buffer, 
 )
 pi.configure(config)
 print(f"sensor: {pi.camera_configuration()['sensor']}")
