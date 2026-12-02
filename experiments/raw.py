@@ -83,6 +83,11 @@ if args.preview:
 out = FileOutput(filename, pts=pts_filename) #PTS is metadata stored with media frames. When to show a frame (disply order comapred to decoding order). I think this means that resulting videos may not ACTUALLY have this framerate depending on how the encoder works. 
 picam2.start_recording(encoder, out)
 
+# check the actual camera settings when recording starts
+time.sleep(1)
+md = picam2.capture_metadata()
+print("FrameDuration", md["FrameDuration"], "ScalerCrop", md["ScalerCrop"])
+
 time.sleep(args.duration)
 picam2.stop_recording()
 
@@ -110,3 +115,8 @@ if args.encoder == "raw":
           f"(remainder {file_size % raw_framesize} bytes, expected is 0)")
     print(f"Data rate written: {file_size / ((ts[-1] - ts[0]) / 1000) / 1e6:.1f} MB/s"
           if len(ts) > 1 else "")
+
+"""
+mkvmerge -o out.mkv --timecodes 0:<file_pts.txt> <file.h264> for remaking with real time codes
+
+"""
