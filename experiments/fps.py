@@ -50,7 +50,7 @@ for i in range(args.n):
     iv = np.diff(ts)
     f = (len(ts) -1)/ span
     expected = int(round(span * args.frames)) + 1 
-    res.append((f, iv.std(), expected - len(ts)))
+    res.append((len(ts), f, iv.std(), expected - len(ts)))
     
     print(f"run {i}: n={len(ts)} | f={f:.4f} fps | framejitter={iv.std():.3f} ms  dropped={expected - len(ts)}")
 
@@ -61,6 +61,6 @@ for i in range(args.n):
         print(f"ignoring: Error removing files: {e}")
 
 
-f_all, jit_all, drop_all = np.array(res).T
-print(f"\nTarget {args.frames} fps | Mean experimental_f = {f_all.mean():.3f} ± {f_all.std():.4f} fps"
+n_all, f_all, jit_all, drop_all = np.array(res).T
+print(f"\nn {n_all.mean():.1f} ± {n_all.std():.2f} | Target {args.frames} fps | Mean experimental_f = {f_all.mean():.3f} ± {f_all.std():.4f} fps"
       f"| Mean framejitter = {jit_all.mean():.3f} ms | Mean frames dropped = {drop_all.mean():.1f} (N={args.n})")
