@@ -42,7 +42,7 @@ for i in range(args.n):
     out_base = f"{OUT}/{i}.yuv"
     pt_file = f"{OUT}/{i}_pts.txt"
     pi.start_recording(Encoder(), 
-                       FileOutput(out_base, pts =pt_file))
+                       FileOutput("/dev/null", pts =pt_file))
     time.sleep(args.duration)
     pi.stop_recording()
     ts = np.loadtxt(pt_file, comments="#")
