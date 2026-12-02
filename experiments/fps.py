@@ -63,4 +63,4 @@ for i in range(args.n):
 
 n_all, f_all, jit_all, drop_all = np.array(res).T
 print(f"\nn {n_all.mean():.1f} ± {n_all.std():.2f} | Target {args.frames} fps | Mean experimental_f = {f_all.mean():.3f} ± {f_all.std():.4f} fps"
-      f"| Mean framejitter = {jit_all.mean():.3f} ms | Mean frames dropped = {drop_all.mean():.1f} (N={args.n})")
+      f"| Mean framejitter = {jit_all.mean():.3f} +- {jit_all.std():.3f}ms | Mean frames dropped = {drop_all.mean():.1f} (N={args.n})")
