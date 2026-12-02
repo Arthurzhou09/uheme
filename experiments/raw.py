@@ -29,13 +29,13 @@ SCRATCH = "/home/uheme/bme470/scratch" # this will not work, so run "raw" just f
 #"/dev/shm"  #Even the dev/shm is not ideal for long runs, I would use external ssd.
 
 p = ArgumentParser()
-p.add_argument("--duration", type=int, default=10, help="Duration of the capture in seconds")
+p.add_argument("--duration", type=int, default=30, help="Duration of the capture in seconds")
 p.add_argument("--frames", type=int, default=60, help="Frames per second to capture") 
 p.add_argument("--buffer", type=int, default=12, help="Sets of buffers (one for each stream) are allocated for camera use. Tradeoff between memory and smoothness/dropped frames.")
 p.add_argument("--encoder", choices=["raw", "h264"], default="raw", help="encodeer type")
 p.add_argument("--width", type=int, default=1280, help="Output width")
 p.add_argument("--height", type=int, default=720, help="Output height") 
-p.add_argument("--bitrate", type=int, default=5_000_000, help="H.264 bitrate in bits/s (h264 only)")
+p.add_argument("--bitrate", type=int, default=10_000_000, help="H.264 bitrate in bits/s (h264 only)")
 p.add_argument("--exposure", type=int, default=3000, help="Fixed exposure in us") 
 p.add_argument("--preview", action="store_true", help="Show a QTGL preview (costs CPU/GPU, can cause drops)")
 args = p.parse_args()
@@ -71,8 +71,9 @@ picam2.configure(config)
 
 cfg = picam2.camera_configuration()
 # Check these: libcamera may adjust size/format to the closest supported mode. 
-print(f"sensor: {cfg['sensor']}")
-print(f"main: {cfg['main']}") 
+print(f"sensor: {picam2.camera_configuration()['sensor']}")
+print(f"raw: {picam2.camera_configuration()['raw']}")
+print(f"main: {picam2.camera_configuration()['main']}") 
 pprint(picam2.sensor_modes)
 
 if args.preview:
