@@ -85,7 +85,7 @@ picam2.start_recording(encoder, out)
 
 # check the actual camera settings when recording starts
 time.sleep(1)
-md = picam2.capture_metadata()
+md = picam2.capture_metadata() # you would expect: (784, 456, 3072 1728) with frame duration same as the set one.
 print("FrameDuration", md["FrameDuration"], "ScalerCrop", md["ScalerCrop"])
 
 time.sleep(args.duration)
@@ -108,13 +108,13 @@ print(f"Actual frame rate: {actual_fps:.2f} fps (requested {args.frames})")
 print(f"Ideal expected (dur * fps): {args.duration * args.frames}")
 
 # Raw. cross-check frame count from file size (framesize includes stride padding)
-if args.encoder == "raw":
-    raw_framesize = cfg["main"]["framesize"] 
-    file_size = os.path.getsize(filename)
-    print(f"Frames calcuated from file size: {file_size // raw_framesize} "
-          f"(remainder {file_size % raw_framesize} bytes, expected is 0)")
-    print(f"Data rate written: {file_size / ((ts[-1] - ts[0]) / 1000) / 1e6:.1f} MB/s"
-          if len(ts) > 1 else "")
+
+raw_framesize = cfg["main"]["framesize"] 
+file_size = os.path.getsize(filename)
+print(f"Frames calcuated from file size: {file_size // raw_framesize} "
+        f"(remainder {file_size % raw_framesize} bytes, expected is 0)")
+print(f"Data rate written: {file_size / ((ts[-1] - ts[0]) / 1000) / 1e6:.1f} MB/s"
+        if len(ts) > 1 else "")
 
 """
 mkvmerge -o out.mkv --timecodes 0:<file_pts.txt> <file.h264> for remaking with real time codes
