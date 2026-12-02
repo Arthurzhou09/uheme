@@ -10,6 +10,10 @@ Capture raw frames with no/minimal encoding. This can act as a reference for the
         - expected/dropped frames now come from the per-frame timestamp (pts) file, not duration * fps.
         - preview removed by default so it does not cost frames during loss tests (--preview to turn it back on). Uses H264.
         - H264 hardware encoder on the pi4 is rated at 1080 30fps. TO get 60fps, we need to reduce the resolution.
+    [2026/12/01] - raw saves uncompressed YUV420 ("Null" encoder) from the main stream. I think this is a more fair comparison that isolates to the encoder performance. It's probably stupid to save bayer frames and we can run the readspeed.sh to show that.
+        - sensor mode is 1536x864 (binned centre crop, 120 fps max); main is scaled to 1280, 720 (default, h264 60fps allowed since it supprots 1080p30).
+        - lock the exposure/gain/Autowhitebalance. -> in the real design, should just let the pi choose the optimal options.
+        - 1280x720 YUV420 @ 60fps ~ 83 MB/s: write to /dev/shm or SSD, not microSD.
 """
 import time
 import os
@@ -21,16 +25,18 @@ from picamera2.outputs import FileOutput
 from argparse import ArgumentParser
 
 EXPERIMENT_NAME = "raw_capture"
-SCRATCH = "/home/uheme/bme470/scratch"
+SCRATCH = "/home/uheme/bme470/scratch" # this will not work, so run "raw" just for numbers to put in report
+#"/dev/shm"  #Even the dev/shm is not ideal for long runs, I would use external ssd.
 
 p = ArgumentParser()
-p.add_argument("--duration", type=int, default=30, help="Duration of the capture in seconds")
-p.add_argument("--frames", type=int, default=50, help="Frames per second to capture")
+p.add_argument("--duration", type=int, default=10, help="Duration of the capture in seconds")
+p.add_argument("--frames", type=int, default=60, help="Frames per second to capture") 
 p.add_argument("--buffer", type=int, default=12, help="Sets of buffers (one for each stream) are allocated for camera use. Tradeoff between memory and smoothness/dropped frames.")
-p.add_argument("--encoder", choices=["raw", "h264"], default="raw", help="raw: save the raw Bayer stream unencoded. h264: encode the main stream with H.264.")
-p.add_argument("--width", type=int, default=1280, help="Sensor mode width (raw stream size)")
-p.add_argument("--height", type=int, default=720, help="Sensor mode height (raw stream size)")
+p.add_argument("--encoder", choices=["raw", "h264"], default="raw", help="encodeer type")
+p.add_argument("--width", type=int, default=1280, help="Output width")
+p.add_argument("--height", type=int, default=720, help="Output height") 
 p.add_argument("--bitrate", type=int, default=5_000_000, help="H.264 bitrate in bits/s (h264 only)")
+p.add_argument("--exposure", type=int, default=3000, help="Fixed exposure in us") 
 p.add_argument("--preview", action="store_true", help="Show a QTGL preview (costs CPU/GPU, can cause drops)")
 args = p.parse_args()
 
@@ -40,7 +46,7 @@ args_str = "_".join(
 )
 
 if args.encoder == "raw":
-    encode_stream, encoder, ext = "raw", Encoder(framerate=args.frames, format=None), "raw"
+    encode_stream, encoder, ext = "main", Encoder(), "yuv" 
 else:
     encode_stream, encoder, ext = "main", H264Encoder(bitrate=args.bitrate), "h264"
 
@@ -54,10 +60,11 @@ picam2 = Picamera2()
 
 config = picam2.create_video_configuration(
     main={"size": (args.width, args.height), "format": "YUV420"},
-    raw={"size": (args.width, args.height), "format": "SBGGR16"}, 
-    sensor={"output_size": (args.width, args.height), "bit_depth": 10},  # default to 2x2 binned mode. Picamera2 selects the best mode on camera.start().
+    sensor={"output_size": (1536, 864), "bit_depth": 10},  # 1536x864 mode: 2x2 binned centre crop, up to 120 fps. print Picamera2().sensor_modes to see.
     encode=encode_stream,
-    controls={"FrameDurationLimits": (frame_us, frame_us)},
+    controls={"FrameDurationLimits": (frame_us, frame_us),
+              "AeEnable": False, "ExposureTime": args.exposure,   
+              "AnalogueGain": 1.0, "AwbEnable": False},
     buffer_count=args.buffer,
 )
 picam2.configure(config)
@@ -65,8 +72,7 @@ picam2.configure(config)
 cfg = picam2.camera_configuration()
 # Check these: libcamera may adjust size/format to the closest supported mode. 
 print(f"sensor: {cfg['sensor']}")
-print(f"raw: {cfg['raw']}")
-print(f"main: {cfg['main']}")
+print(f"main: {cfg['main']}") 
 pprint(picam2.sensor_modes)
 
 if args.preview:
@@ -97,7 +103,7 @@ print(f"Ideal expected (dur * fps): {args.duration * args.frames}")
 
 # Raw. cross-check frame count from file size (framesize includes stride padding)
 if args.encoder == "raw":
-    raw_framesize = cfg["raw"]["framesize"]
+    raw_framesize = cfg["main"]["framesize"] 
     file_size = os.path.getsize(filename)
     print(f"Frames calcuated from file size: {file_size // raw_framesize} "
           f"(remainder {file_size % raw_framesize} bytes, expected is 0)")
