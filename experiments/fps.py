@@ -40,7 +40,7 @@ print(f"sensor: {pi.camera_configuration()['sensor']}")
 res =[]
 for i in range(args.n):
     out_base = f"{OUT}/{i}.yuv"
-    pt_file = f"{out_base}_pts.txt"
+    pt_file = f"{OUT}/{i}_pts.txt"
     pi.start_recording(Encoder(), 
                        FileOutput(out_base),
                         pts =pt_file)
@@ -55,6 +55,7 @@ for i in range(args.n):
     
     print(f"run {i}: n={len(ts)} | f={f:.4f} fps | framejitter={iv.std():.3f} ms  dropped={expected - len(ts)}")
 
+    os.remove(f"{pt_file}")   # free RAM
     os.remove(f"{out_base}")   # free RAM 
 
 f_all, jit_all, drop_all = np.array(res).T
