@@ -54,8 +54,12 @@ for i in range(args.n):
     
     print(f"run {i}: n={len(ts)} | f={f:.4f} fps | framejitter={iv.std():.3f} ms  dropped={expected - len(ts)}")
 
-    os.remove(f"{pt_file}")   # free RAM
-    os.remove(f"{out_base}")   # free RAM 
+    try:
+        os.remove(f"{pt_file}")   # free RAM
+        os.remove(f"{out_base}")   # free RAM
+    except Exception as e:
+        print(f"ignoring: Error removing files: {e}")
+
 
 f_all, jit_all, drop_all = np.array(res).T
 print(f"\nTarget {args.frames} fps | Mean experimental_f = {f_all.mean():.3f} ± {f_all.std():.4f} fps"
