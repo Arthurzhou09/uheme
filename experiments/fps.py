@@ -13,7 +13,7 @@ from picamera2.outputs import FileOutput
 
 p = ArgumentParser()
 p.add_argument("--frames", type=float, default=120)
-p.add_argument("--exposure", type=int, default=10000) # us
+p.add_argument("--exposure", type=int, default=5000) # us
 p.add_argument("--duration", type=int, default=10) # be careful, /dev/shm is smaller size
 p.add_argument("--n", type=int, default=5)
 p.add_argument("--width", type=int, default=1280)
