@@ -60,6 +60,7 @@ picam2 = Picamera2()
 
 config = picam2.create_video_configuration(
     main={"size": (args.width, args.height), "format": "YUV420"},
+    raw={"size": (1536, 864)},
     sensor={"output_size": (1536, 864), "bit_depth": 10},  # 1536x864 mode: 2x2 binned centre crop, up to 120 fps. print Picamera2().sensor_modes to see.
     encode=encode_stream,
     controls={"FrameDurationLimits": (frame_us, frame_us),
@@ -74,7 +75,6 @@ cfg = picam2.camera_configuration()
 print(f"sensor: {picam2.camera_configuration()['sensor']}")
 print(f"raw: {picam2.camera_configuration()['raw']}")
 print(f"main: {picam2.camera_configuration()['main']}") 
-pprint(picam2.sensor_modes)
 
 if args.preview:
     picam2.start_preview(Preview.QTGL, width=600, height=500)
