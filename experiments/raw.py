@@ -60,7 +60,6 @@ picam2 = Picamera2()
 
 config = picam2.create_video_configuration(
     main={"size": (args.width, args.height), "format": "YUV420"},
-    raw={"size": (1536, 864)},
     sensor={"output_size": (1536, 864), "bit_depth": 10},  # 1536x864 mode: 2x2 binned centre crop, up to 120 fps. print Picamera2().sensor_modes to see.
     encode=encode_stream,
     controls={"FrameDurationLimits": (frame_us, frame_us),
@@ -119,4 +118,5 @@ print(f"Data rate written: {file_size / ((ts[-1] - ts[0]) / 1000) / 1e6:.1f} MB/
 """
 mkvmerge -o out.mkv --timecodes 0:<file_pts.txt> <file.h264> for remaking with real time codes
 
+ffmpeg -f rawvideo -pixel_format yuv420p -video_size 1280x720 -framerate 60 "<name>.yuv" -c:v libx264 -crf 10 nominal.mp4
 """
