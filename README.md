@@ -12,6 +12,7 @@ python src/stream.py
 
 3. Load `rtsp://127.0.0.1:8554/cam` for livestream
 
+4. On laptop run `pi3/server.py`
 
 
 # Useful commands
