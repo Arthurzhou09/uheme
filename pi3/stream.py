@@ -13,7 +13,7 @@ FRAME_RATE = 30
 pc2  = Picamera2()
 config = pc2.create_video_configuration(
     main={
-        "size": (1280, 720),
+        "size": (1960, 1080),
         "format": "YUV420",
     },
     #sensor={"output_size": (1536, 864), "bit_depth": 10},
