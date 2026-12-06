@@ -16,7 +16,7 @@ config = pc2.create_video_configuration(
         "size": (1280, 720),
         "format": "YUV420",
     },
-    sensor={"output_size": (1536, 864), "bit_depth": 10},
+    #sensor={"output_size": (1536, 864), "bit_depth": 10},
     controls={
         "FrameRate": FRAME_RATE,
     },
