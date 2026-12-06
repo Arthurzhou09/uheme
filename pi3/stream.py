@@ -19,7 +19,7 @@ config = pc2.create_video_configuration(
     #sensor={"output_size": (1536, 864), "bit_depth": 10},
     controls={
         "FrameRate": FRAME_RATE,
-        "Contrast": 1.25,
+        "Contrast": 1.0,
         "Sharpness": 1.25,
     },
 )
