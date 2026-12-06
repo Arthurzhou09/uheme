@@ -8,7 +8,7 @@ from picamera2.encoders import H264Encoder
 from picamera2.outputs import PyavOutput
 from libcamera import controls
 
-FRAME_RATE = 45
+FRAME_RATE = 50
 
 pc2  = Picamera2()
 config = pc2.create_video_configuration(
@@ -39,7 +39,7 @@ output = PyavOutput(
 try:
     print("Starting camera stream to MediaMTX")
     pc2.start_recording(encoder, output)
-    pc2.set_controls({"AfMode": controls.AfModeEnum.Continuous})
+    #pc2.set_controls({"AfMode": controls.AfModeEnum.Continuous})
 
     while True:
         time.sleep(1) # change depending on compute
