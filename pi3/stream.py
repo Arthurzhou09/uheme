@@ -9,7 +9,7 @@ from picamera2.outputs import PyavOutput
 from libcamera import controls
 from picamera2.devices.imx708 import IMX708
 
-FRAME_RATE = 56
+FRAME_RATE = 30
 
 with IMX708() as sensor:
     sensor.set_sensor_hdr_mode(False)
