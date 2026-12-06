@@ -41,7 +41,7 @@ output = PyavOutput(
 try:
     print("Starting camera stream to MediaMTX")
     pc2.start_recording(encoder, output)
-    #pc2.set_controls({"AfMode": controls.AfModeEnum.Continuous})
+    pc2.set_controls({"AfMode": controls.AfModeEnum.Continuous})
 
     while True:
         time.sleep(1) # change depending on compute
