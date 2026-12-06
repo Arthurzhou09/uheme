@@ -27,7 +27,7 @@ pc2.configure(config)
 
 # one key frame/second
 # "sequence headers contain information a decoder needs to interpret the compressed video correctly"
-encoder = H264Encoder(bitrate=10_000_000, 
+encoder = H264Encoder(bitrate=5_000_000, 
                       iperiod = FRAME_RATE,
                       repeat=True,) 
 
