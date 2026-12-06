@@ -18,7 +18,7 @@
 
     // Live video straight from MediaMTX
     new MediaMTXWebRTCReader({
-      url: 'http"//100.95.35.73:8889/cam/whep', //url: `http://100.88.126.16:8889/cam/whep`,
+      url: 'http://100.95.35.73:8889/cam/whep', //url: `http://100.88.126.16:8889/cam/whep`,http://100.95.35.73:8889/cam/whep
       onTrack: (evt) => { document.getElementById("video").srcObject = evt.streams[0]; },
     });
 
