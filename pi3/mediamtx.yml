@@ -1,0 +1,61 @@
+# MediaMTX config for the uheme Pi camera.
+#
+# Connections:
+#   pi3/stream.py publishes H264 over RTSP rtsp://127.0.0.1:8554/cam
+#   viewer/index.html watches live over WebRTC   http://<pi>:8889/cam/whep
+#   viewer/server.py toggles recording via pi api  http://<pi>:9997/v3/config/paths/patch/cam
+#   viewer/server.py  lists recordings  http://<pi>:9996/list?path=cam
+
+logLevel: info
+
+###############################################
+authMethod: internal
+authInternalUsers:
+  # Anyone: publish (stream.py), watch live (browser), list/download recordings.
+  - user: any
+    pass:
+    ips: []
+    permissions:
+      - action: publish
+      - action: read
+      - action: playback
+  # Control API: the Pi + devices on the Tailscale network
+  # (100.64.0.0/10), so the laptop's Flask server can toggle recording.
+  - user: any
+    pass:
+    ips: ['127.0.0.1', '::1', '100.64.0.0/10'] # local host and range of anytailscale laptop ip
+    permissions:
+      - action: api
+
+# Control API (viewer on and off)
+api: yes
+apiAddress: :9997
+# Playback server (list/download recordings)
+playback: yes
+playbackAddress: :9996
+# RTSP (stream.py publishes here)
+rtsp: yes
+rtspAddress: :8554 # default MediaMTX listening port
+rtspTransports: [udp, tcp] # UDP is deafult
+# WebRTC (browser live view)
+webrtc: yes
+webrtcAddress: :8889
+webrtcAllowOrigins: ['*']
+webrtcLocalUDPAddress: :8189
+# The Pi's Tailscale IP(s), so the browser on the laptop can reach the media stream.
+webrtcAdditionalHosts: [100.95.35.73, 100.88.126.16]
+
+# Paths
+pathDefaults:
+  # Recordings: off until the viewer's button turns them on via the API.
+  record: no
+  recordPath: /home/uheme/scratch/recordings/%path/%Y-%m-%d_%H-%M-%S-%f
+  recordFormat: fmp4
+  recordPartDuration: 1s
+  recordSegmentDuration: 10m
+  # Delete recordings older than this. Set to 0s to keep them forever.
+  recordDeleteAfter: 0s
+
+paths:
+  cam:
+    source: publisher
