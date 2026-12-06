@@ -8,7 +8,7 @@ from picamera2.encoders import H264Encoder
 from picamera2.outputs import PyavOutput
 from libcamera import controls
 
-FRAME_RATE = 60
+FRAME_RATE = 45
 
 pc2  = Picamera2()
 config = pc2.create_video_configuration(
