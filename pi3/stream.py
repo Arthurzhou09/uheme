@@ -7,10 +7,11 @@ from picamera2 import Picamera2
 from picamera2.encoders import H264Encoder
 from picamera2.outputs import PyavOutput
 from libcamera import controls
-from picamera2.devices.imx708 import Imx708
+from picamera2.devices.imx708 import IMX708
+
 FRAME_RATE = 56
 
-with Imx708() as sensor:
+with IMX708() as sensor:
     sensor.set_sensor_hdr_mode(False)
 
 pc2  = Picamera2()
