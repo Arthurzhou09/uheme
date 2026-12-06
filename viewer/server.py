@@ -12,7 +12,8 @@ import urllib.request
 
 from flask import Flask, request
 
-PI = "http://100.88.126.16"
+#PI = "http://100.88.126.16"  
+PI = "http://100.95.35.73" # when we set up on Uoft Wifi
 API = f"{PI}:9997/v3/config/paths/patch/cam"
 
 #playback: yes
@@ -22,7 +23,8 @@ API = f"{PI}:9997/v3/config/paths/patch/cam"
 # see: https://mediamtx.org/docs/features/playback
 PLAYBACK_LIST = f"{PI}:9996/list?path=cam"
 
-app = Flask(__name__, static_folder="viewer", static_url_path="")
+# static files (index.html, reader.js) live next to this file, in viewer/
+app = Flask(__name__, static_folder=".", static_url_path="")
 
 
 @app.get("/")
@@ -33,7 +35,10 @@ def index(): #home page
 @app.post("/api/record")
 def record():
     body = json.dumps({"record": request.json["on"]}).encode()
-    urllib.request.urlopen(urllib.request.Request(API, data=body, method="PATCH"))
+    urllib.request.urlopen(urllib.request.Request(
+        API, data=body, method="PATCH",
+        headers={"Content-Type": "application/json"},
+    ))
     return {"recording": request.json["on"]}
 
 # list pi3 recordings: url downloads the segment as mp4
@@ -45,8 +50,8 @@ def recordings():
             d = json.loads(body)[::-1] # show newest first
             return {"files": d[0:4],
                     "nfiles": len(d)} 
-    except Exception: 
-        return []
+    except Exception: # Pi unreachable, or no recordings yet (MediaMTX error)
+        return {"files": [], "nfiles": 0}
 
 @app.get("/storage")
 def storage():
