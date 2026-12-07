@@ -36,12 +36,11 @@ playbackAddress: :9996
 # RTSP (stream.py publishes here)
 rtsp: yes
 rtspAddress: :8554 # default MediaMTX listening port
-rtspTransports: [udp, tcp] # UDP is deafult
 # WebRTC (browser live view)
 webrtc: yes
 webrtcAddress: :8889
 webrtcAllowOrigins: ['*']
-webrtcLocalUDPAddress: :8189
+webrtcLocalTCPAddress: :8189
 # The Pi's Tailscale IP(s), so the browser on the laptop can reach the media stream.
 webrtcAdditionalHosts: [100.95.35.73, 100.88.126.16]
 
