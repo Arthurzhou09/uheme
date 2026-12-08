@@ -8,6 +8,7 @@ import time
 from argparse import ArgumentParser
 import time
 from datetime import datetime
+import os
 
 def paser():
     p = ArgumentParser()
@@ -22,7 +23,7 @@ args = paser()
 picam2 = Picamera2()
 frame_us = round(1e6 / args.fps) #encoder supports 1080p30, so resolution is downscaled <= 60 fps effective frame rate
 
-#common
+#common 
 controls = {
     "FrameDurationLimits": (frame_us, frame_us),
     "AeEnable": False,             
@@ -43,18 +44,22 @@ preview_config = picam2.create_preview_configuration(
 )
 
 picam2.configure(preview_config)
-picam2.start_preview(Preview.QTGL)
+if os.environ.get('DISPLAY'):
+    picam2.start_preview(Preview.QTGL)
+else:
+    print("No DISPLAY env variable, using NULL preview")
+    picam2.start_preview(Preview.NULL)
 picam2.start()
-
 
 try:
     while True:
-        time.sleep(1)
         if not args.no_image:
             input("Press Enter to take a picture...")
             name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
             picam2.switch_mode_and_capture_file(camera_config, name)
             print(f"saved to {name}")
+        else:
+            time.sleep(1)
 
 except KeyboardInterrupt as e:
     print("Keyboard interupt, exiting...")
