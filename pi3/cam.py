@@ -5,28 +5,60 @@ Run this script and keyboard interupt to preview
 """
 from picamera2 import Picamera2, Preview
 import time
+from argparse import ArgumentParser
+import time
+from datetime import datetime
 
+def paser():
+    p = ArgumentParser()
+    p.add_argument("--no-image", action="store_true", help = "don't give opttion to take image, default false.")
+    p.add_argument("--fps", type=int, default=30, help = "fps for preview and image capture")
+    p.add_argument("--exposure", type=int, default=3000, help = "exposure time in us for preview and image capture")
+    return p.parse_args()
+args = paser()
+
+
+# start camera stuff
 picam2 = Picamera2()
+frame_us = round(1e6 / args.fps) #encoder supports 1080p30, so resolution is downscaled <= 60 fps effective frame rate
 
-frame_us = round(1e6 / 60) #encoder supports 1080p30, so resolution is downscaled for 60 fos effective frame rate
+#common
+controls = {
+    "FrameDurationLimits": (frame_us, frame_us),
+    "AeEnable": False,             
+    "ExposureTime": args.exposure,  
+}
 
-# you can play around with the autofocus and exposure settings. Nothing is set here
-camera_config = picam2.create_preview_configuration()
+# Image snapshot setting
+camera_config = picam2.create_still_configuration(
+    main={'size': (1280, 720), 'format': 'YUV420'},
+    sensor={"output_size": (1536, 864), "bit_depth": 10},
+    controls=controls,
+)
+# preview window settings
 preview_config = picam2.create_preview_configuration(
     main={"size": (1280, 720), "format": "XBGR8888"},
     sensor={"output_size": (1536, 864), "bit_depth": 10},
-    controls={"FrameDurationLimits": (frame_us, frame_us)},
+    controls=controls,
 )
-picam2.configure(camera_config)
 
-picam2.configure(camera_config)
-picam2.start_preview(True)
+picam2.configure(preview_config)
+picam2.start_preview(Preview.QTGL)
+picam2.start()
+
 
 try:
     while True:
         time.sleep(1)
-except KeyboardInterrupt:
-    pass
-finally:
-    picam2.stop()
+        if not args.no_image:
+            input("Press Enter to take a picture...")
+            name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
+            picam2.switch_mode_and_capture_file(camera_config, name)
+            print(f"saved to {name}")
 
+except KeyboardInterrupt as e:
+    print("Keyboard interupt, exiting...")
+
+picam2.stop_preview()
+picam2.stop()
+picam2.close()
