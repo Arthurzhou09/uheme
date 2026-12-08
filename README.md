@@ -16,7 +16,7 @@ Follow the order of instructions.
 
 1. start up mediamtx on the pi3
 ```bash
-./home/mediamtx<version>/mediamtx
+/home/mediamtx_v1.22.1_linnux_arm64/mediamtx
 ```
 2. On the pi, in a new terminal, run `stream.py`. You should use the global python environmnet on the pi.
 ```bash
