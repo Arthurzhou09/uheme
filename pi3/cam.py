@@ -58,6 +58,7 @@ try:
             name = f"{datetime.now().strftime('%Y%m%d_%H%M%S')}.jpg"
             picam2.switch_mode_and_capture_file(camera_config, name)
             print(f"saved to {name}")
+            time.sleep(1) # give time to save image before next preview frame
         else:
             time.sleep(1)
 
